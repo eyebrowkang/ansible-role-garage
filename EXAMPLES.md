@@ -88,11 +88,12 @@ mv db.lmdb db.lmdb.bak
 install -d -o garage -g garage db.lmdb
 install -o garage -g garage -m 0600 "/mnt/disk/garage-snapshots/<time>/db.lmdb" db.lmdb/data.mdb
 systemctl start garage
-garage -c /etc/garage/garage.toml bucket list
+garage -c /etc/garage/garage.toml stats
 garage -c /etc/garage/garage.toml repair -a --yes tables
 ```
 
-Check that `bucket list` shows your buckets. Do not copy the whole snapshot directory to `db.lmdb`,
+Check in `stats` that the `bucket_v2` table of this node is not empty (`bucket list` does not tell:
+in a cluster it reads from the other nodes too). Do not copy the whole snapshot directory to `db.lmdb`,
 as the Garage documentation says: since v2.1.0 the file in it has another name than the one Garage
 opens, so Garage starts with an empty database and reports no error
 ([Garage #1592](https://git.deuxfleurs.fr/Deuxfleurs/garage/issues/1592)).
