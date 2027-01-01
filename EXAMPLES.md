@@ -102,6 +102,7 @@ With `garage_db_engine: sqlite`, replace the steps between stop and start with t
 `-wal` file would be replayed into the restored database:
 
 ```bash
+cd /var/lib/garage/meta
 mkdir db.sqlite.bak
 find . -maxdepth 1 -type f -name 'db.sqlite*' -exec mv -t db.sqlite.bak {} +
 install -o garage -g garage -m 0600 "/mnt/disk/garage-snapshots/<time>/db.sqlite" db.sqlite
