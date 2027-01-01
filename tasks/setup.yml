@@ -35,4 +35,6 @@
       (garage_data_dirs | default([]) | length > 0)
       | ternary(garage_data_dirs, [garage_data_dir])
       + [garage_metadata_dir]
+      + ((garage_metadata_snapshots_dir | default('') | length > 0)
+         | ternary([garage_metadata_snapshots_dir], []))
     }}

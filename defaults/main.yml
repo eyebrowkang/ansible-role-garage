@@ -8,6 +8,8 @@ garage_config_dir: "/etc/garage"
 garage_data_dir: "{{ garage_home }}/data"
 garage_data_dirs: []
 garage_metadata_dir: "{{ garage_home }}/meta"
+garage_metadata_auto_snapshot_interval: ""
+garage_metadata_snapshots_dir: ""
 
 garage_db_engine: "lmdb"
 garage_replication_factor: 1

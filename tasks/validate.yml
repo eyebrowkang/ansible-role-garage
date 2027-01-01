@@ -27,6 +27,25 @@
       - garage_data_dirs | default([]) | select('mapping') | selectattr('path', 'undefined') | list | length == 0
     fail_msg: "Every mapping entry in garage_data_dirs must define 'path'"
 
+# Garage keeps the two newest entries of the snapshot directory and deletes the others (names of
+# 8 characters or less excepted), whatever they are: pointed at the metadata directory, it would
+# delete cluster_layout.
+- name: Validate garage_metadata_snapshots_dir is a directory of its own
+  ansible.builtin.assert:
+    that:
+      - garage_metadata_snapshots_dir is match('^/')
+      - >-
+        garage_metadata_snapshots_dir | normpath not in
+        ([garage_home, garage_config_dir, garage_metadata_dir, garage_data_dir | default('')]
+        + (garage_data_dirs | default([]) | reject('mapping') | list)
+        + (garage_data_dirs | default([]) | select('mapping') | map(attribute='path') | list))
+        | select | map('normpath') | list
+    fail_msg: >-
+      garage_metadata_snapshots_dir must be an absolute path to a directory used for nothing else
+      (got '{{ garage_metadata_snapshots_dir }}'): Garage deletes everything in it except the two
+      newest snapshots.
+  when: garage_metadata_snapshots_dir | default('') | length > 0
+
 - name: Validate garage_admin_api_bind_addr includes port
   ansible.builtin.assert:
     that:

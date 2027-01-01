@@ -63,6 +63,8 @@ Any Linux distribution with systemd support and python3 installed. Tested on Deb
 | `garage_data_dir`               | `"{{ garage_home }}/data"`                                          | Single data storage path                                                                    |
 | `garage_data_dirs`              | `[]`                                                                | Multi-disk data directories (list of paths or `{path, capacity?, read_only?}`)              |
 | `garage_metadata_dir`           | `"{{ garage_home }}/meta"`                                          | Metadata storage path                                                                       |
+| `garage_metadata_auto_snapshot_interval` | `""`                                                                | Interval between automatic metadata snapshots, e.g. `"6h"` (at least 10 minutes; empty = disabled) |
+| `garage_metadata_snapshots_dir` | `""`                                                                | Metadata snapshot directory (empty = `snapshots` inside `garage_metadata_dir`)              |
 | `garage_db_engine`              | `"lmdb"`                                                            | Database engine (`lmdb` or `sqlite`)                                                        |
 | `garage_replication_factor`     | `1`                                                                 | Data redundancy level (1 for single node; 3 recommended for production)                     |
 | `garage_rpc_bind_addr`          | `"[::]:3901"`                                                       | RPC bind address                                                                            |
@@ -121,6 +123,8 @@ Any Linux distribution with systemd support and python3 installed. Tested on Deb
 - `garage_download_url` and `garage_download_local` apply to both installs and upgrades.
 - If the requested version is not in the built-in checksums and `garage_checksum` is empty, the download skips checksum verification. Set `garage_checksum` for custom versions.
 - Set `garage_data_dirs` for multi-disk; it takes precedence over `garage_data_dir`. Entries can be simple paths or maps; set `read_only: true` explicitly for read-only disks (and omit `capacity` when read-only).
+- Set `garage_metadata_auto_snapshot_interval` to let Garage snapshot its metadata database, so a corrupted database can be restored without a full resync (see [EXAMPLES.md](EXAMPLES.md#metadata-snapshots)). Garage takes the first snapshot half an interval after it starts and keeps the two newest. It refuses to start with an interval under 10 minutes.
+- `garage_metadata_snapshots_dir` must be a directory used for nothing else: Garage deletes everything in it except the two newest snapshots (names of 8 characters or less excepted). Do not use the root of a disk, use a subdirectory. The role rejects the metadata and data directories themselves.
 
 ## Dependencies
 

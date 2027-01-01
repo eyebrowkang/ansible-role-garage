@@ -61,3 +61,33 @@
         that:
           - ('public_endpoint = "' ~ garage_s3_public_endpoint ~ '"') in (garage_config_blob.content | b64decode)
         fail_msg: "public_endpoint missing from [s3_api] in /etc/garage/garage.toml"
+
+    # The worker only exists when Garage accepted metadata_auto_snapshot_interval.
+    - name: List the background workers
+      ansible.builtin.command:
+        cmd: garage -c /etc/garage/garage.toml worker list
+      register: garage_workers
+      changed_when: false
+
+    - name: Assert automatic metadata snapshots are on
+      ansible.builtin.assert:
+        that:
+          - "'Metadata snapshot worker' in garage_workers.stdout"
+        fail_msg: "Garage runs no metadata snapshot worker: {{ garage_workers.stdout }}"
+
+    - name: Take a metadata snapshot
+      ansible.builtin.command:
+        cmd: garage -c /etc/garage/garage.toml meta snapshot
+      changed_when: false
+
+    - name: Find the snapshot
+      ansible.builtin.find:
+        paths: "{{ garage_metadata_snapshots_dir }}"
+        file_type: any
+      register: garage_snapshots
+
+    - name: Assert the snapshot is in the configured directory
+      ansible.builtin.assert:
+        that:
+          - garage_snapshots.matched > 0
+        fail_msg: "No metadata snapshot in {{ garage_metadata_snapshots_dir }}"
