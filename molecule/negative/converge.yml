@@ -63,6 +63,25 @@
               - "'node public key' in (ansible_failed_result.msg | default(''))"
             fail_msg: "Unexpected failure: {{ ansible_failed_result | default({}) }}"
 
+    - name: Snapshots in the metadata directory are rejected
+      block:
+        - name: Run role with the metadata directory as snapshot directory
+          ansible.builtin.include_role:
+            name: eyebrowkang.garage
+          vars:
+            garage_rpc_secret: "{{ valid_secret }}"
+            garage_metadata_snapshots_dir: "/var/lib/garage/meta/"
+
+        - name: Unreachable
+          ansible.builtin.fail:
+            msg: "role should have failed with snapshots in the metadata directory"
+      rescue:
+        - name: Assert failure reason
+          ansible.builtin.assert:
+            that:
+              - "'garage_metadata_snapshots_dir must be' in (ansible_failed_result.msg | default(''))"
+            fail_msg: "Unexpected failure: {{ ansible_failed_result | default({}) }}"
+
     - name: Mismatched s3_web options are rejected
       block:
         - name: Run role with only s3_web bind_addr

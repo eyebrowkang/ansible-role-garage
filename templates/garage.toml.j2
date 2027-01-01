@@ -4,6 +4,12 @@
 replication_factor = {{ garage_replication_factor }}
 
 metadata_dir = "{{ garage_metadata_dir }}"
+{% if garage_metadata_snapshots_dir | default('') | length > 0 %}
+metadata_snapshots_dir = "{{ garage_metadata_snapshots_dir }}"
+{% endif %}
+{% if garage_metadata_auto_snapshot_interval | default('') | length > 0 %}
+metadata_auto_snapshot_interval = "{{ garage_metadata_auto_snapshot_interval }}"
+{% endif %}
 {% if garage_data_dirs | default([]) | length > 0 %}
 data_dir = [
 {% for item in garage_data_dirs %}

@@ -60,6 +60,52 @@ Notes:
     - eyebrowkang.garage
 ```
 
+## Metadata Snapshots
+
+Garage can snapshot its metadata database on its own. Putting the snapshots on the data disk also
+keeps them when the system disk is lost:
+
+```yaml
+- name: Install Garage with metadata snapshots
+  hosts: storage
+  become: true
+  vars:
+    garage_rpc_secret: "{{ vault_garage_rpc_secret }}"
+    garage_data_dir: "/mnt/disk/garage"
+    garage_metadata_auto_snapshot_interval: "6h"
+    garage_metadata_snapshots_dir: "/mnt/disk/garage-snapshots"
+  roles:
+    - eyebrowkang.garage
+```
+
+A snapshot holds the metadata database only, not the node key (`node_key` in the metadata
+directory). To restore one, run as root on the node, with the name of the snapshot for `<time>`:
+
+```bash
+systemctl stop garage
+cd /var/lib/garage/meta
+mv db.lmdb db.lmdb.bak
+install -d -o garage -g garage db.lmdb
+install -o garage -g garage -m 0600 "/mnt/disk/garage-snapshots/<time>/db.lmdb" db.lmdb/data.mdb
+systemctl start garage
+garage -c /etc/garage/garage.toml bucket list
+garage -c /etc/garage/garage.toml repair -a --yes tables
+```
+
+Check that `bucket list` shows your buckets. Do not copy the whole snapshot directory to `db.lmdb`,
+as the Garage documentation says: since v2.1.0 the file in it has another name than the one Garage
+opens, so Garage starts with an empty database and reports no error
+([Garage #1592](https://git.deuxfleurs.fr/Deuxfleurs/garage/issues/1592)).
+
+With `garage_db_engine: sqlite`, replace the steps between stop and start with these. An old
+`-wal` file would be replayed into the restored database:
+
+```bash
+mkdir db.sqlite.bak
+find . -maxdepth 1 -type f -name 'db.sqlite*' -exec mv -t db.sqlite.bak {} +
+install -o garage -g garage -m 0600 "/mnt/disk/garage-snapshots/<time>/db.sqlite" db.sqlite
+```
+
 ## Additional Options and Environment Variables
 
 ```yaml

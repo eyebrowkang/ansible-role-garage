@@ -48,6 +48,16 @@ argument_specs:
         default: "{{ garage_home }}/meta"
         description: "Metadata storage path"
 
+      garage_metadata_auto_snapshot_interval:
+        type: str
+        default: ""
+        description: "Interval between automatic metadata snapshots, e.g. 6h (empty = disabled)"
+
+      garage_metadata_snapshots_dir:
+        type: str
+        default: ""
+        description: "Metadata snapshot directory (empty = <garage_metadata_dir>/snapshots)"
+
       garage_db_engine:
         type: str
         default: "lmdb"

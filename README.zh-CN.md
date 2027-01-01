@@ -48,6 +48,8 @@
 | `garage_replication_factor` | `1`                   | 副本数（单机 1；生产建议 3）                       |
 | `garage_data_dir`           | `"/var/lib/garage/data"` | 单数据盘路径                                   |
 | `garage_data_dirs`          | `[]`                  | 多数据盘（路径列表，或 `{path, capacity?, read_only?}`）|
+| `garage_metadata_auto_snapshot_interval` | `""` | 自动给元数据库做快照的间隔，如 `"6h"`（至少 10 分钟；留空不做）。只保留最新两份 |
+| `garage_metadata_snapshots_dir` | `""`              | 快照目录（留空时为 `garage_metadata_dir` 下的 `snapshots`）。必须专用：Garage 会删掉里面其他的东西 |
 | `garage_db_engine`          | `"lmdb"`              | 数据库引擎（`lmdb` 或 `sqlite`）                  |
 | `garage_s3_public_endpoint` | `""`                  | S3 对外访问地址，如 `"https://s3.example.com"`（需 Garage >= v2.5.0；留空不渲染）|
 | `garage_cluster_connect`    | `false`              | 服务启动后将 play 内主机互相 `garage node connect` |

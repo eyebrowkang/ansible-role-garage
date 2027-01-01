@@ -9,3 +9,7 @@ garage_rpc_secret: "c063b3791f83345b2d6e79e01aa089a5b7a5c1cf70242f9eacb5ff92f919
 # Rendered into [s3_api]; verify.yml reads it back, and the running service proves Garage
 # accepts it.
 garage_s3_public_endpoint: "http://s3.garage.test"
+# Outside garage_home, so that the snapshot verify.yml takes also proves the unit lets Garage
+# write there (ProtectSystem=strict).
+garage_metadata_auto_snapshot_interval: "6h"
+garage_metadata_snapshots_dir: "/srv/garage-snapshots"
