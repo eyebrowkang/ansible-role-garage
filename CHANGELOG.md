@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.0](https://github.com/eyebrowkang/ansible-role-garage/compare/v1.4.0...v1.5.0) (2027-01-01)
+
+
+### Features
+
+* support automatic metadata snapshots ([#23](https://github.com/eyebrowkang/ansible-role-garage/issues/23)) ([9e2e729](https://github.com/eyebrowkang/ansible-role-garage/commit/9e2e7299c4d23700d6f6c0a9ef82f93d4a5eb952))
+
 ## [1.4.0](https://github.com/eyebrowkang/ansible-role-garage/compare/v1.3.2...v1.4.0) (2026-11-26)
 
 
